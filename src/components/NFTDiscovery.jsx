@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Filter, Grid, List, ExternalLink, Verified } from 'lucide-react';
 import NFTCard from './NFTCard';
+import LoadingSkeleton from './LoadingSkeleton';
 import { mockNFTData } from '../utils/mockData';
 
 const NFTDiscovery = ({ walletAddress, hasSubscription }) => {
@@ -44,22 +45,21 @@ const NFTDiscovery = ({ walletAddress, hasSubscription }) => {
 
   if (loading) {
     return (
-      <div className="card">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Discovering Your NFTs</h2>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-primary-500 rounded-full animate-pulse"></div>
-            <span className="text-sm text-gray-400">Scanning Base chain...</span>
+      <div className="space-y-6">
+        <div className="card">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-bold">Discovering Your NFTs</h2>
+              <p className="text-gray-400">Scanning Base chain for verified assets...</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 bg-primary-500 rounded-full animate-pulse"></div>
+              <span className="text-sm text-gray-400">Loading</span>
+            </div>
           </div>
         </div>
         
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="animate-pulse">
-              <div className="h-20 bg-gray-700 rounded-lg"></div>
-            </div>
-          ))}
-        </div>
+        <LoadingSkeleton variant={viewMode} count={6} />
       </div>
     );
   }
@@ -95,16 +95,16 @@ const NFTDiscovery = ({ walletAddress, hasSubscription }) => {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
               id="verified"
               checked={filters.verified}
               onChange={(e) => setFilters(prev => ({ ...prev, verified: e.target.checked }))}
-              className="rounded"
+              className="w-4 h-4 text-primary-500 bg-gray-700 border-gray-600 rounded focus:ring-primary-500 focus:ring-2"
             />
-            <label htmlFor="verified" className="text-sm text-gray-300 flex items-center gap-1">
+            <label htmlFor="verified" className="text-sm text-gray-300 flex items-center gap-1 cursor-pointer">
               <Verified size={14} className="text-blue-400" />
               Verified Only
             </label>
@@ -115,7 +115,7 @@ const NFTDiscovery = ({ walletAddress, hasSubscription }) => {
             placeholder="Filter by collection..."
             value={filters.collection}
             onChange={(e) => setFilters(prev => ({ ...prev, collection: e.target.value }))}
-            className="px-3 py-1 bg-gray-700 border border-gray-600 rounded text-sm"
+            className="flex-1 sm:max-w-xs px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors"
           />
         </div>
       </div>
@@ -123,7 +123,7 @@ const NFTDiscovery = ({ walletAddress, hasSubscription }) => {
       {/* NFT Grid/List */}
       <motion.div
         layout
-        className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-6' : 'space-y-4'}
+        className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6' : 'space-y-4'}
       >
         {filteredNFTs.map((nft, index) => (
           <motion.div
